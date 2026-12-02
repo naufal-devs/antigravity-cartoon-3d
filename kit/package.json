@@ -1,0 +1,9 @@
+{
+  "name": "antigravity-cartoon-3d-kit",
+  "private": true,
+  "description": "Three.js + Playwright Chromium render kit for /cartoon-3d Antigravity skill by naufal-devs.",
+  "dependencies": {
+    "playwright": "1.49.1",
+    "three": "0.169.0"
+  }
+}

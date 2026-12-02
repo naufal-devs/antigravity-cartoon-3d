@@ -1,0 +1,10 @@
+kit/node_modules/
+kit/.venv/
+install-log.txt
+skills/cartoon-3d/engine/kitpath.txt
+reels/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.env
