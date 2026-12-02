@@ -29,7 +29,7 @@ $KIT = (Get-Content (Join-Path $ENGINE "kitpath.txt") -Raw).Trim()
 $PY = Join-Path $KIT ".venv\Scripts\python.exe"
 $env:NODE_PATH = Join-Path $KIT "node_modules"
 ```
-Output all generated projects inside `reels/<slug>/` in the active workspace.
+Output all generated projects inside `reels/cartoon-3d/<slug>/` in the active workspace.
 
 ---
 
@@ -55,7 +55,7 @@ Write a tight, high-retention third-person storytelling script ready to be voice
 ## Stage 3: Voice Over & `timeline.json`
 Offer **3 Voice Over options**:
 1. **Edge-TTS (`edge-tts` — Free, Automatic, Multi-Language — Recommended):**
-   Run `& $PY "$ENGINE\tools\tts_edge.py" "id-ID-ArdiNeural" "+8%"` (or `id-ID-GadisNeural`, `en-US-AndrewNeural`, etc.) from `reels\<slug>`. Automatically trims dead air and generates `audio/vo.wav` + **`timeline.json`** (duration, **30fps RMS envelope** for 5-mouth lip-sync, and exact **word timestamps** for auto-captions & camera triggers).
+   Run `& $PY "$ENGINE\tools\tts_edge.py" "id-ID-ArdiNeural" "+8%"` (or `id-ID-GadisNeural`, `en-US-AndrewNeural`, etc.) from `reels\cartoon-3d\<slug>`. Automatically trims dead air and generates `audio/vo.wav` + **`timeline.json`** (duration, **30fps RMS envelope** for 5-mouth lip-sync, and exact **word timestamps** for auto-captions & camera triggers).
 2. **Google AI Studio (`gemini-2.5-flash-preview-tts`)** or **ElevenLabs (`eleven_multilingual_v2`):**
    - **SECURITY RULE:** **NEVER ask the user to paste API keys into chat!**
    - Instead, create/point them to a local `.env` file (`GEMINI_API_KEY=...` or `ELEVENLABS_API_KEY=...`) in the project/repo folder (or tell them to run `setx GEMINI_API_KEY "..."` / `setx ELEVENLABS_API_KEY "..."` in PowerShell), save it locally, and confirm when ready. *(Users can also drop in their own pre-generated `.wav`/`.mp3` file!)*
@@ -64,7 +64,7 @@ Offer **3 Voice Over options**:
 ---
 
 ## Stage 4: Combined Storyboard (`storyboard.png`)
-1. Build a deterministic **Three.js (WebGL) + Playwright Chromium** renderer inside `reels\<slug>`:
+1. Build a deterministic **Three.js (WebGL) + Playwright Chromium** renderer inside `reels\cartoon-3d\<slug>`:
    - Stylized 3D environments (procedural geometry + canvas textures, `PCFSoftShadowMap`, `ACESFilmic`, subtle `FogExp2` & bloom).
    - 2D round-head characters rendered as crisp SVG/Canvas textures on Y-axis billboards with `alphaTest` casting real 3D floor shadows.
    - Store all camera/shot cues in `shots.json` synced to `timeline.json` so revisions only edit data.
@@ -79,4 +79,4 @@ Offer **3 Voice Over options**:
 1. Render every frame deterministically (`t = frame / 30` — no `requestAnimationFrame` or unseeded `Math.random()`; `preserveDrawingBuffer: true`) and pipe frames to FFmpeg (`libx264`, `yuv420p`, `30 fps`, `crf 17`, `aac 192k`, loudnorm `-14 LUFS`, `+faststart`).
 2. Mix narration (`0 dB` lead) + synced SFX (`whoosh`, `pop`, `click`, `impact`) + light ducked background music (`-22 dB` under VO).
 3. Verify the output MP4 via `ffprobe` (resolution, fps, duration, audio+video streams) and inspect random frames (zero black frames or missing textures).
-4. Hand over `reels/<slug>/<slug>.mp4`.
+4. Hand over `reels/cartoon-3d/<slug>/<slug>.mp4`.
