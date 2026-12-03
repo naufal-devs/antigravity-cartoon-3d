@@ -1,29 +1,21 @@
 # 3D Stylized World, Cameras, VFX & Captions (`/cartoon-3d`)
 > **Antigravity Edition** by [naufal-devs](https://github.com/naufal-devs)
 
-## 1. Stylized 3D Environments & Lighting
-- **Visual Style:** Clean semi-stylized 3D game world — bold chunky props (machines, giant red buttons, vehicles, control panels, doors, servers) with crisp procedural/canvas textures (grass, wood planks, brick, metallic panels, checkered floors).
-- **Location Progression:** Build 3–5 distinct locations per story (e.g., bright daytime plaza → dramatic night room → soaring sky/space). Use lighting shifts (day / golden sunset / midnight / rain) to signal story turns.
-- **Cinematic Lighting Setup:**
-  - Key `DirectionalLight` with soft shadows (`PCFSoftShadowMap`, bias tuned to avoid shadow acne).
-  - `HemisphereLight` for sky/ground fill bounce.
-  - Accent `PointLight` / emissive materials for lamps, screens, buttons, or explosions.
-  - `renderer.toneMapping = THREE.ACESFilmicToneMapping`, light atmospheric `THREE.FogExp2` for depth, and subtle bloom/DoF on hero moments.
-  - Sky: bright gradient dome with low-poly white clouds (day) or starry deep navy dome with glowing moon (night).
+## 0. STRICT ANTI-AI-SLOP & UNIQUE LOCATION RULE (NEVER VIOLATE!)
+- **NEVER reuse the same opening location or camera layout across consecutive videos!** Every new video must open in a **fresh architectural setting AND distinct opening camera composition** (never recycle the exact same foreground-table + wall-menu layout or room archetype back-to-back).
+- **NEVER build sterile "presenter stages" or empty sky/checkerboard voids!** Every shot must live inside a **rich, lived-in, architecturally complete 3D environment** (walls, ceilings/roofs, streets, furniture, shelves, windows, lamps, signage, distant horizon/buildings, background props in depth — ≥12 props per framing).
+- **NEVER put giant PowerPoint-style rectangular title boards/easels behind standing characters!** If a story needs text inside the 3D world, anchor it naturally to a real physical object (wall menu, smartphone screen held in hand, street sign, lab monitor, medical poster on a clinic wall).
+- **NEVER repeat the same symmetrical wide two-shot back-to-back!** Mix **Extreme Close-Ups (ECU)**, **Over-the-Shoulder (OTS)** shots, **Low-Angle Hero** shots, **Foreground-Framed** shots, and **Dynamic 3/4 Action**.
 
-## 2. Nonstop Cinematic Cameras & Transitions
-- **Camera Never Stops Moving:** Every shot has smooth `easeInOutCubic` camera choreography (`dolly-in`, `orbit`, `crane up/down`, `push-in`, `tracking`) plus subtle handheld drift.
-- **Fast Pacing:** New shot every **1.5–3.5 seconds**, synced to narrative beats. Alternate shot scales: *wide establishing* → *two-shot medium* → *tight expression close-up* → *macro prop mechanism* (gears, buttons, gauges).
-- **Continuous Transitions:** Favor **whip-pan with motion blur**, **fly-through** (pushing straight through a window, doorway, or portal into the next 3D set), **match-cut**, and **zoom-through**. Reserve hard cuts for comedic reaction beats.
-- **Dramatic Angles:** Low angle for smug/giant characters, top-down for scale/crowds, dynamic POV for flying objects or action.
-- **Frame-1 Hook:** Open immediately on the weirdest or funniest moment of the story with fast camera push-in.
+## 1. Studio 3D Environments, Ink Outlines & Lighting (InkBeat Engine v2)
+- Use the built-in InkBeat **PostFX chain** (depth + normal + object-ID post-process ink outlines colored per mood, crisp grade, selective bloom on lamp cores, mild DOF, zero grain — see `look-and-ink.md`).
+- Build sets with painted procedural textures (`mat/paint.ts`), act-based lighting moods (`day`, `dusk`, `night`, `cold`, `lamp`, `golden`), warm-vs-cool contrast, colored shadows, and real scale (`sets-and-materials.md`).
 
-## 3. Diegetic UI & 3D VFX
-- **Zero Floating Overlay Cards:** Never slap big title banners, bullet cards, or progress bars on top of the 3D scene! Put all story UI **inside the 3D world** (glowing monitor screens, physical signboards, buttons, smartphone surfaces).
-- **Moving Mechanics & Particles:** Gears spin, levers pull, numbers count up, doors open. Use 3D particle bursts for fireballs, smoke puffs, sparks, dust, glitter, rain/snow, and light trails.
+## 2. Viral Shorts Beat Rig (~56 bpm) vs Calm 16:9 Films
+- **Shorts (9:16):** Nonstop smooth camera motion via `core/rig.ts` (~56 beats/min, moves start ~6 frames before the word, pushes outnumber pulls 2:1, ~0 hard cuts, optional 4× shutter motion blur).
+- **Long-form (16:9):** Calm 3–6 s holds, zero handheld drift, classic coverage (`camera-and-editing.md`).
 
-## 4. Auto-Caption & 9:16 Safe Zone
-- **1–2 Words per Chunk** (max 3 very short words), synced directly to `timeline.json` word timestamps.
-- **Typography:** Static local `Poppins-Bold.ttf`, large (`68–76px` at `1080×1920`), crisp white `#FFFFFF` with thick dark stroke (`#000000`, `10–14px`, rounded join) + soft drop shadow. **No background pill/box.**
-- **Animation:** Fast pop-in (`scale 0.85 → 1.0`, ~90 ms) on each new chunk.
-- **Position & Safe Zone:** Centered horizontally at **`y = 1340–1380`** (drawn on the final 2D overlay layer above WebGL). Keep character faces in the upper-middle third (`y = 260–1160`, horizontal margin `80px` left/right, `>360px` bottom clearance).
+## 3. Clean Auto-Captions & 9:16 Safe Zone
+- **1–2 Words per Chunk**, synced directly to `timeline.json` word timestamps (swapped 2 frames early).
+- **Typography:** Static local `Poppins-Bold.ttf` / `Poppins-ExtraBold.ttf`, crisp white `#FFFFFF` with thick dark rounded outline (`#000000`). **No background pill/box.**
+- **Position:** Centered at **~70% height (`y ≈ 1340` at 1080×1920)** with character faces framed cleanly in the upper 30–45% safe zone.

@@ -1,43 +1,30 @@
-# 🧊 Antigravity Cartoon 2D-in-3D World (`/cartoon-3d`) — Panduan Indonesia
+# 🇮🇩 Panduan Cepat: Antigravity Cartoon 3D (`/cartoon-3d` — Engine v2 InkBeat)
 
-> **Dibuat khusus untuk Google Antigravity (App · CLI · IDE)** oleh **[naufal-devs](https://github.com/naufal-devs)**  
-> 🎬 Cari gaya animasi 2D editorial stick-figure? Cek juga **[antigravity-stick-figure](https://github.com/naufal-devs/antigravity-stick-figure)**!
+> Dibuat untuk **Google Antigravity (App · CLI · IDE)** oleh **[naufal-devs](https://github.com/naufal-devs)**
 
-Skill **`/cartoon-3d`** memandu Antigravity membuat video Shorts/Reels/TikTok bergaya **karakter kartun 2D "kepala bulat" di dalam dunia 3D stylized (Three.js WebGL)** lewat **5 tahap terukur dengan persetujuan user**:
-1. **Tahap 1 — Ide Konten** (konsep tokoh, dunia 3D, konflik & *punchline*)
-2. **Tahap 2 — Naskah Clean** (teks narasi bersih siap copy-paste tanpa label adegan)
-3. **Tahap 3 — Voice Over & `timeline.json`** (Edge-TTS gratis Bahasa Indonesia + 30fps RMS *lip-sync* & *word timestamps*, atau opsional Gemini TTS / ElevenLabs)
-4. **Tahap 4 — Storyboard Gabungan (`storyboard.png`)** (semua still frame adegan digabung jadi 1 gambar grid untuk dicek sebelum render)
-5. **Tahap 5 — Render Video Final MP4** (deterministik 30 fps H.264 + verifikasi `ffprobe`)
+Skill `/cartoon-3d` versi **v2** sekarang menggunakan mesin **Remotion 4 + React Three Fiber (InkBeat Engine)** — menghasilkan animasi **karakter kartun 3D utuh** dengan **garis tinta (*post-process ink outline*)**, pencahayaan sinematik, IK lengan pegang properti, irama kamera Shorts viral (~56 beats/menit), auto-caption 1–2 kata, suara gratis Edge-TTS Bahasa Indonesia & 100+ bahasa, serta skrip QA otomatis (`flicker.py`, `analyze_pacing.py`, `gpu_lock.py`).
 
----
-
-## 1. Cara Download & Instal (1 Klik)
-1. **Download ZIP** (klik `<> Code → Download ZIP` lalu ekstrak) **atau** clone lewat Git:
-   ```bash
-   git clone https://github.com/naufal-devs/antigravity-cartoon-3d.git
-   ```
-2. Klik dua kali **`INSTAL.bat`** dan tunggu sampai muncul tulisan **SELESAI!**.
-3. Aktifkan di Google Antigravity:
+## Cara Instal di Windows (1 Kali Klik)
+1. Ekstrak folder ini ke lokasi permanen (contoh: `D:\antigravity-cartoon-3d`).
+2. **Klik ganda `INSTAL.bat`** dan tunggu proses selesai.
+   - Otomatis memasang Git, Python 3.12, ffmpeg, Node.js, paket Remotion 4 + React Three Fiber bersama (di `kit\inkbeat_starter`), dan Edge-TTS.
+   - Otomatis menyalin skill `/cartoon-3d` ke `%USERPROFILE%\.gemini\config\skills\cartoon-3d`.
+3. Refresh skill di Google Antigravity:
    - **Antigravity CLI (`agy`):** ketik `/skills reload`
    - **Antigravity App / IDE:** buka percakapan baru.
 
----
-
-## 2. Cara Pakai
-Ketik di Antigravity:
+## Cara Pakai
+Ketik langsung di Google Antigravity:
 ```text
-/cartoon-3d Cerita lucu tukang bangunan polos vs saingan sombong saat membangun menara
+/cartoon-3d Kenapa lampu kabin pesawat diredupkan saat mendarat malam hari?
 ```
-Antigravity akan memandu langkah demi langkah dari Ide → Naskah → Voice Over → `storyboard.png` → MP4 final di folder `reels/<topik>/`.
 
----
+Alur kerjanya berjalan rapi dalam **5 tahap terverifikasi**:
+1. **Konsep & Cast 3D** (lokasi unik, karakter 3D, alur)
+2. **Naskah Narasi Bersih** (siap copy-paste tanpa tag berantakan)
+3. **Voice Over + `timeline.json`** (Edge-TTS gratis / Gemini TTS / ElevenLabs)
+4. **Storyboard Gabungan (`stills/storyboard.png`)** — wajib dicek sebelum render penuh
+5. **Render Full MP4 + Audio Mix + QA Otomatis** (`flicker.py` & `analyze_pacing.py`)
 
-## 3. Cara Aman Pasang API Key (Opsional: Gemini TTS / ElevenLabs)
-Default-nya pakai **Edge-TTS gratis** tanpa API key. Jika ingin memakai Google AI Studio atau ElevenLabs:
-- **JANGAN PERNAH kirim API key di kolom chat!**
-- Salin `.env.example` menjadi `.env` lalu isi key-nya secara lokal, **atau** jalankan sekali di PowerShell:
-  ```powershell
-  setx ELEVENLABS_API_KEY "sk_api_key_kamu"
-  ```
-  *(atau `setx GEMINI_API_KEY "AIza_api_key_kamu"`)* lalu restart Antigravity.
+## Keamanan API Key (Jika Pakai Gemini TTS / ElevenLabs)
+Edge-TTS **gratis 100% tanpa API key**. Jika ingin memakai ElevenLabs atau Gemini TTS, **JANGAN pernah kirim API key di chat AI** — simpan di file `.env` lokal atau jalankan `setx ELEVENLABS_API_KEY "..."` di PowerShell.

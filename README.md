@@ -1,7 +1,7 @@
-# 🧊 Antigravity Cartoon 2D-in-3D World (`/cartoon-3d`)
+# 🧊 Antigravity Cartoon 3D (`/cartoon-3d` — InkBeat Engine v2)
 
 [![Built for Google Antigravity](https://img.shields.io/badge/Built%20for-Google%20Antigravity-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://antigravity.google)
-[![Three.js WebGL](https://img.shields.io/badge/3D%20Engine-Three.js%20WebGL-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org)
+[![Remotion 4 + React Three Fiber](https://img.shields.io/badge/3D%20Engine-Remotion%204%20%2B%20R3F-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://remotion.dev)
 [![Windows 1-Click Installer](https://img.shields.io/badge/Windows-1--Click%20INSTAL.bat-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#quick-install-windows)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f2b52a?style=for-the-badge)](./LICENSE)
 
@@ -9,17 +9,26 @@
 > 🇮🇩 **Panduan Bahasa Indonesia:** Baca **[BACA-DULU.md](./BACA-DULU.md)**  
 > 🎬 Looking for pure 2D editorial stick-figure reels instead? Check out **[antigravity-stick-figure](https://github.com/naufal-devs/antigravity-stick-figure)**!
 
-A structured **5-stage Google Antigravity skill** for producing **9:16 (1080×1920) or 16:9** storytelling Shorts/Reels where expressive **2D round-head cartoon characters** live inside **stylized 3D Three.js worlds** — complete with nonstop cinematic 3D cameras (dolly, orbit, fly-through, whip-pan), 30fps RMS lip-sync, 3D lighting & shadows, combined `storyboard.png` review sheets, free multi-language Edge-TTS, and deterministic FFmpeg MP4 rendering.
+A studio-grade **5-stage Google Antigravity skill** for producing **9:16 vertical Shorts/Reels** and **calm 16:9 films** featuring **toon-shaded articulated 3D cartoon characters** with **hand-drawn post-process ink outlines** in **Remotion 4 + React Three Fiber (InkBeat Engine v2)**.
 
 ---
 
-## ✨ Key Features
+## 🎬 Live Engine v2 Previews (Rendered Directly on Windows GPU)
 
-- **5-Stage Approval Workflow:** Concept → Clean Copyable Narration → Voice Over + `timeline.json` → Combined `storyboard.png` Grid → Deterministic Final MP4 Render.
-- **2D Characters in Real 3D Depth:** Crisp round-head cartoon billboards with 7 swappable expressions, 6-shape RMS amplitude lip-sync, and real 3D floor shadows (`alphaTest` + `PCFSoftShadowMap`).
-- **Stylized 3D Cinematography:** Nonstop eased camera movement, `ACESFilmic` lighting, atmospheric fog, diegetic 3D screens/props, and 3D VFX bursts.
-- **Free Multi-Language Voice + Lip-Sync:** Built-in `tts_edge.py` supports Indonesian (`id-ID-ArdiNeural` / `id-ID-GadisNeural`), English, and 100+ languages while automatically exporting `timeline.json` (word timestamps + 30fps RMS amplitude).
-- **1-Click Windows Installer:** Double-click `INSTAL.bat` to install dependencies and deploy `/cartoon-3d` directly into `%USERPROFILE%\.gemini\config\skills\`.
+| Toon-Shaded 3D World + Post-Process Ink Outlines | Articulated 3D Character Family (Adult, Kid, Elder) |
+| :---: | :---: |
+| <img src="./assets/preview/demo_hero.jpg" width="270" alt="InkBeat 3D Hero Preview" /> | <img src="./assets/preview/demo_cast.jpg" width="520" alt="InkBeat 3D Cast Preview" /> |
+
+---
+
+## ✨ Key Features (v2 Upgrade)
+
+- **Real Articulated 3D Toon Characters (`Character3D.tsx`):** Expressive 3D heads with lit & colored shadow sides, 3/4 turns, stitched 3D outfits (jackets, vests, shirts, aprons, overalls, caps, beanies, glasses), heavier character ink, and **two-bone arm IK** so props are held cleanly in hand.
+- **Custom Post-Process Ink Outline & Film Grading (`PostFX`):** Depth + normal + object-ID ink edges colored per mood (`day`, `dusk`, `night`, `cold`, `lamp`, `golden`), selective bloom on practical lamp cores, mild DOF, painted procedural materials, and anti-crawl PCF shadow patches.
+- **Viral Shorts Camera Beat-Rig (~56 beats/min) + Calm 16:9 Grammar:** Word-anchored camera planner (`plan_src.py`), nonstop smooth camera drift, optional 4× shutter motion blur (`tmix`), and strict anti-AI-slop rules (zero sterile PowerPoint stages).
+- **Automated Production QA Toolkit:** Built-in `gpu_lock.py` (prevents multi-render GL corruption on Windows), `flicker.py` (1-frame spike & broken-tab stride detector), and `analyze_pacing.py` (measures beats/min, % still, % fast, hard cuts, and mean `L*` brightness).
+- **Free Multi-Language Voice + Lip-Sync:** Built-in `tts_edge.py` supports Indonesian (`id-ID-ArdiNeural` / `id-ID-GadisNeural`), English, and 100+ languages while automatically exporting `timeline.json` (word timestamps + 30fps RMS envelope).
+- **1-Click Windows Installer:** Double-click `INSTAL.bat` to install dependencies once and deploy `/cartoon-3d` into `%USERPROFILE%\.gemini\config\skills\`.
 
 ---
 
@@ -39,13 +48,13 @@ cd antigravity-cartoon-3d
 
 ## ⚡ Quick Install (Windows)
 
-1. Double-click **`INSTAL.bat`** (automatically installs Git, Python 3.12, ffmpeg, Node.js, Three.js, Playwright Chromium, and Edge-TTS if missing).
+1. Double-click **`INSTAL.bat`** (automatically installs Git, Python 3.12, ffmpeg, Node.js, shared Remotion 4 + React Three Fiber InkBeat starter, and Edge-TTS if missing).
 2. Reload skills in Google Antigravity:
    - **Antigravity CLI (`agy`):** `/skills reload`
    - **Antigravity App / IDE:** start a new conversation.
 3. Run your first story:
    ```text
-   /cartoon-3d Kisah lucu astronot baru yang salah pencet tombol di stasiun luar angkasa
+   /cartoon-3d Why airplane cabin lights dim before landing at night
    ```
 
 ---
@@ -63,6 +72,8 @@ Edge-TTS works **100% free with zero API key**. If you want to use Google AI Stu
 
 ---
 
-## 📄 License
+## 📄 License & Credits
 
-MIT License — Copyright (c) 2026 **[naufal-devs](https://github.com/naufal-devs)**. See [LICENSE](./LICENSE).
+- **Skill & Wrapper:** MIT License — Copyright (c) 2026 **[naufal-devs](https://github.com/naufal-devs)**. See [LICENSE](./LICENSE).
+- **Integrated InkBeat Engine & Third-Party Notices:** MIT / CC0 / SIL OFL 1.1 (Poppins fonts). See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
+- **Remotion:** Free for individuals and companies of up to 3 people; larger organizations require a Remotion Company License (`remotion.dev/license`).

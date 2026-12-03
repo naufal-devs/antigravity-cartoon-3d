@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Antigravity Cartoon 2D-in-3D World (/cartoon-3d) — Windows Installer
+# Antigravity Cartoon 3D (/cartoon-3d — InkBeat Engine v2) — Windows Installer
 # Author : naufal-devs (https://github.com/naufal-devs)
 # Target : Google Antigravity (App, CLI, IDE) -> ~/.gemini/config/skills
 # ==============================================================================
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT="$ROOT/kit"
+INK_STARTER="$KIT/inkbeat_starter"
 HOME_WIN="$(cygpath -u "$USERPROFILE")"
 SKILLS_DEST="${ANTIGRAVITY_SKILLS_DIR:-$HOME_WIN/.gemini/config/skills}"
 LOG="$ROOT/install-log.txt"
@@ -68,7 +69,7 @@ command -v npm >/dev/null || fail "Node.js tidak terpasang."
 ok "Node $(node -v)"
 
 # ---------- 2. install skill to Antigravity ----------
-say "2/4 Memasang skill /cartoon-3d ke Antigravity ($(cygpath -w "$SKILLS_DEST"))"
+say "2/4 Memasang skill /cartoon-3d (InkBeat Engine v2) ke Antigravity ($(cygpath -w "$SKILLS_DEST"))"
 mkdir -p "$SKILLS_DEST"
 for d in "$ROOT"/skills/*/; do
   name="$(basename "$d")"
@@ -86,24 +87,29 @@ for d in "$ROOT"/skills/*/; do
   ok "/$name -> $dest_win"
 done
 KIT_WIN="$(cygpath -w "$KIT")"
+INK_WIN="$(cygpath -w "$INK_STARTER")"
 printf '%s\n' "$KIT_WIN" > "$SKILLS_DEST/cartoon-3d/engine/kitpath.txt"
+printf '%s\n' "$INK_WIN" > "$SKILLS_DEST/cartoon-3d/engine/inkbeat_path.txt"
 
-# ---------- 3. Node kit (Three.js + Playwright Chromium) ----------
-say "3/4 Memasang Three.js + Playwright Chromium"
-(cd "$KIT" && npm install --no-audit --no-fund --loglevel=error) || fail "npm install (cek koneksi internet)"
-(cd "$KIT" && npx --yes playwright install chromium) || fail "playwright install chromium (cek koneksi internet)"
-ok "Three.js + Playwright Chromium siap"
+# ---------- 3. Shared InkBeat Remotion 4 + React Three Fiber Engine ----------
+say "3/4 Memasang mesin 3D Remotion 4 + React Three Fiber (InkBeat Engine v2)"
+mkdir -p "$KIT"
+rm -rf "$INK_STARTER"
+cp -r "$ROOT/skills/cartoon-3d/engine/inkbeat-template" "$INK_STARTER"
+(cd "$INK_STARTER" && npm install --no-audit --no-fund --loglevel=error) || fail "npm install InkBeat (cek koneksi internet)"
+(cd "$INK_STARTER" && npx tsc --noEmit) || fail "tsc typecheck gagal"
+ok "InkBeat Remotion 4 + React Three Fiber siap di $(cygpath -w "$INK_STARTER")"
 
-# ---------- 4. Python Edge-TTS & audio libs ----------
-say "4/4 Memasang Python Edge-TTS & paket audio (numpy, scipy, soundfile)"
+# ---------- 4. Python Edge-TTS, audio & QA libs ----------
+say "4/4 Memasang Python Edge-TTS, audio & QA toolkit (numpy, scipy, soundfile)"
 [ -x "$KIT/.venv/Scripts/python.exe" ] || "$PYEXE" -m venv "$KIT/.venv" || fail "membuat venv"
 "$KIT/.venv/Scripts/python.exe" -m pip install -q --upgrade pip
 "$KIT/.venv/Scripts/python.exe" -m pip install -q edge-tts numpy scipy soundfile || fail "pip install"
 "$KIT/.venv/Scripts/python.exe" -c "import edge_tts, numpy, scipy, soundfile" || fail "tes paket audio"
-ok "Edge-TTS & audio toolkit siap"
+ok "Edge-TTS, audio & QA toolkit siap"
 
 printf '\n\033[1;32m================================================================\033[0m\n'
-printf '\033[1;32m  SELESAI! Skill /cartoon-3d sudah terpasang di Antigravity.\033[0m\n'
+printf '\033[1;32m  SELESAI! Skill /cartoon-3d (InkBeat v2) terpasang di Antigravity.\033[0m\n'
 printf '\033[1;32m  by naufal-devs (https://github.com/naufal-devs)\033[0m\n'
 printf '\033[1;32m================================================================\033[0m\n'
 printf 'Lokasi skill : %s\n' "$(cygpath -w "$SKILLS_DEST")"
@@ -111,5 +117,5 @@ printf '\nCara pakai di Google Antigravity (App / CLI / IDE):\n'
 printf '  - Antigravity CLI (agy) : ketik /skills reload atau buka sesi baru.\n'
 printf '  - Antigravity App / IDE : mulai percakapan baru (cek Customizations -> Skills).\n'
 printf '\nContoh perintah:\n'
-printf '  /cartoon-3d Cerita lucu astronot baru yang salah pencet tombol di stasiun luar angkasa\n\n'
+printf '  /cartoon-3d Kenapa lampu kabin pesawat diredupkan saat mendarat malam hari?\n\n'
 read -rp "Tekan Enter untuk keluar..." _

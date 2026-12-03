@@ -1,10 +1,10 @@
 @echo off
 setlocal EnableDelayedExpansion
-title Antigravity Cartoon 2D-in-3D World Skill - by naufal-devs
+title Antigravity Cartoon 3D (InkBeat Engine v2) - by naufal-devs
 
 echo ================================================================
-echo   ANTIGRAVITY CARTOON 2D-IN-3D WORLD (Windows 1-Click)
-echo   Skill  : /cartoon-3d (Three.js + 2D Round-Head Billboards)
+echo   ANTIGRAVITY CARTOON 3D — INKBEAT ENGINE v2 (Windows 1-Click)
+echo   Skill  : /cartoon-3d (Remotion 4 + React Three Fiber + InkFX)
 echo   Author : naufal-devs (https://github.com/naufal-devs)
 echo   Target : Google Antigravity (App / CLI / IDE)
 echo ================================================================
