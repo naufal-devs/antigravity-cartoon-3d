@@ -22,6 +22,7 @@
     "studio": "remotion studio src/index.ts",
     "bundle": "remotion bundle src/index.ts --out-dir=build",
     "still": "remotion still src/index.ts Demo out/demo.jpg --gl=angle --timeout=240000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:rig": "node tools/run_rig_tests.mjs"
   }
 }

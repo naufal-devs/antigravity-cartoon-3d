@@ -21,6 +21,29 @@ A studio-grade **5-stage Google Antigravity skill** for producing **9:16 vertica
 
 ---
 
+## 🦵 Real Walk Rig & Layout Kit
+
+**Before → after** (one stride as six poses, side view):
+
+| Before (stiff legs, flat feet, no arm swing) | After (knee IK, heel-toe roll, planted feet, arm swing) |
+|---|---|
+| ![before](assets/preview/walk_before.jpg) | ![after](assets/preview/walk_after.jpg) |
+
+![walking along a path with a turn](assets/preview/walk_frames.jpg)
+
+- **Real rig:** fixed bone lengths, two-bone leg IK (knees always bend forward), heel strike → flat → toe-off foot
+  roll, a pelvis that rises and dips with the legs, pelvis twist + chest counter-twist, arms that swing opposite the
+  legs with the elbow bending forward, stable hands (no more flipped / "sengklek" wrists).
+- **Planted feet:** `walkAlong()` moves a character along a path and derives the walk phase from the distance, so
+  the foot on the ground never slides (≤ 0.1 mm/frame, checked by `npm run test:rig`). Gaits: walk, stroll, brisk,
+  jog, sneak.
+- **Reach IK:** `reach()` / `holdInFront()` put a hand exactly on a target with natural elbows.
+- **Layout kit:** a real-scale prop library (28 props), a `<Room>` builder (walls, skirting, ceiling, windows with a
+  view, door) and `checkLayout()` that flags overlapping props and walk paths through furniture before you render a
+  storyboard still.
+
+<img src="assets/preview/room_layout.jpg" width="320" alt="a room built with the layout kit" />
+
 ## ✨ Key Features (v2 Upgrade)
 
 - **Real Articulated 3D Toon Characters (`Character3D.tsx`):** Expressive 3D heads with lit & colored shadow sides, 3/4 turns, stitched 3D outfits (jackets, vests, shirts, aprons, overalls, caps, beanies, glasses), heavier character ink, and **two-bone arm IK** so props are held cleanly in hand.

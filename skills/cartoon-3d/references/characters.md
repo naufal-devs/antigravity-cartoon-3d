@@ -69,6 +69,12 @@ the post ink. Everything else in the set gets only the post-process ink (look-an
 - Colored practicals near faces (a screen, a UI panel, a neon): at most **~2 cd within 1 m** of the cast; a UI panel's
   point light ×0.6; bloom only on the emitter. Otherwise faces burn cyan or magenta in close-ups.
 
+## Rig, walking and reaching
+The rig has fixed bone lengths: two-bone IK legs (knees always forward, soft when standing), a heel-toe foot roll,
+planted feet, a pelvis that follows the legs, arms that swing from the shoulder with the elbow bending forward, and
+analytic arm IK for reaching. **Move characters with `walkAlong()` and pose hands with `reach()` / `holdInFront()`;
+never offset a hand, knee or foot position by hand.** Details, gaits and QA: [rig-and-locomotion.md](./rig-and-locomotion.md).
+
 ## Characters act
 They never freeze while the camera moves:
 - deterministic blinks (one per ~3.9 s, 0.1 s long, ~18% doubles, none in a framing's first 0.6 s);

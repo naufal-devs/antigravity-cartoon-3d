@@ -20,7 +20,8 @@ Follow this **5-stage gated workflow** strictly in order.
 ## Studio References (Read Before Building Stage 4!)
 - **Ink Outlines, Grade, Moods & Lighting:** [references/look-and-ink.md](./references/look-and-ink.md)
 - **3D Articulated Character Family, 3/4 Heads & Acting:** [references/characters.md](./references/characters.md)
-- **Painted Materials, Real Scale, ≥12 Props/Framing & Sky:** [references/sets-and-materials.md](./references/sets-and-materials.md)
+- **Rig, Walk Cycle (planted feet, knee IK, heel-toe roll) & Reaching IK:** [references/rig-and-locomotion.md](./references/rig-and-locomotion.md)
+- **Painted Materials, Real Scale, ≥12 Props/Framing, Prop Library, Room Builder & Layout Check:** [references/sets-and-materials.md](./references/sets-and-materials.md)
 - **Viral Shorts Beat Rig (~56 bpm) vs Calm 16:9 Film Grammar:** [references/camera-and-editing.md](./references/camera-and-editing.md)
 - **Shorts Framing, 70% Captions & Sound-Off Tags:** [references/shorts.md](./references/shorts.md)
 - **Flicker Root Causes & Pure-Frame Determinism:** [references/flicker-and-determinism.md](./references/flicker-and-determinism.md)
@@ -78,13 +79,15 @@ Offer **Voice Over options**:
 ---
 
 ## Stage 4: Word-Anchored Plan, 3D InkBeat World & Storyboard (`storyboard.png`)
-1. Initialize the project via `& "$TOOLS\init_inkbeat_project.ps1" -Slug "<slug>"` (builds directly on the InkBeat Remotion 4 + R3F starter — **DO NOT rebuild** `PostFX`, `Character3D`, `core/rig.ts`, `core/ik.ts`, `core/moods.ts`, `core/shadows.ts`, `mat/materials.ts`, `mat/paint.ts`, or `mat/sky.tsx`!).
+1. Initialize the project via `& "$TOOLS\init_inkbeat_project.ps1" -Slug "<slug>"` (builds directly on the InkBeat Remotion 4 + R3F starter — **DO NOT rebuild** `PostFX`, `Character3D`, `char/gait.ts`, `char/skeleton.ts`, `core/rig.ts`, `core/ik.ts`, `core/locomotion.ts`, `core/moods.ts`, `core/shadows.ts`, `mat/materials.ts`, `mat/paint.ts`, `mat/sky.tsx`, or `sets/*`!).
 2. **Plan First (`plan/plan_src.py`):** Anchor every camera beat, mood shift, character pose/expression, caption, and sound-off tag to exact word timestamps from `timeline.json` (Shorts target: **56 ± 4 beats/min**, nonstop smooth drift, moves start 6 frames early, pushes outnumber pulls 2:1, ~0 hard cuts; Long-form 16:9: calm 3–6 s holds, zero drift, classic coverage).
 3. **Build Rich Architectural 3D Sets & 3D Cast:**
    - **Real 3D Toon Characters (`Character3D.tsx`):** Customize `char/cast.ts` inside one cohesive family (`char/family.ts`) — lit & colored shadow sides, 3/4 heads (`threeQuarter: 22°`), heavier inverted-hull character ink, two-bone arm IK (`solveArm`, `holdInFront`) so props sit cleanly IN hand, deterministic blinking & acting!
+   - **Walking & Reaching (never hand-animate positions):** move every walking character with `walkAlong({ path, start, t, height, gait })` and pass `pose={{ walk: w.phase, walkAmt: w.amount, gait }}` (planted feet, knee IK, heel-toe roll, arm swing); pose hands with `reach()` / `holdInFront()` (analytic IK, elbows never twisted). See `rig-and-locomotion.md`.
+   - **Layout First (`sets/room.tsx`, `sets/props.tsx`, `sets/layout.ts`):** build interiors with `<Room>` and the prop library, describe each set as a layout list (`place`, `againstWall`, `around`, `charAt`) and run `checkLayout(list, { room, paths })`; zero issues before any still.
    - **Rich Lived-In Sets (≥12 props per framing, real scale, zero PowerPoint easels, zero empty sky voids):** Use painted procedural textures (`mat/paint.ts`), act-based lighting moods (`day`, `dusk`, `night`, `cold`, `lamp`, `golden`), warm-vs-cool contrast, colored shadows, and unlit high-contrast diegetic sound-off tags on key objects.
    - **Determinism & Zero Flicker:** Every frame MUST be a pure function of `frame` (zero `Math.random`, zero `Date.now`, zero `Object3D.id` caches, `offset ≥ 1 cm` on coplanar walls).
-4. **Typecheck Gate:** Run `npx tsc --noEmit` — fix all TypeScript errors before bundling!
+4. **Typecheck & Rig Gate:** Run `npx tsc --noEmit` and `npm run test:rig` (must print `ALL RIG CHECKS PASSED`) — fix all errors before bundling! When a shot has walking, also render `DemoWalkSheet` once to eyeball the stride.
 5. **Render Look-Dev / Storyboard Stills (GPU Locked!):**
    - Always wrap Remotion GPU commands in `gpu_lock.py` so two renders never collide on the GPU!
    - Bundle once: `npx remotion bundle src/index.ts --out-dir=build`

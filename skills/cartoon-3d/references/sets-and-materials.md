@@ -42,6 +42,22 @@ What to dress, for example:
 - a market street: stalls with awnings, crates and barrels, a lantern, signs, a bench, a bulletin board;
 - every window shows something behind it (an interior or the outside view).
 
+## Prop library and layout (sets/props.tsx, sets/room.tsx, sets/layout.ts)
+Start every set from the library instead of loose boxes; it is already at real scale, toy-like and painted.
+- **Props:** Table, CoffeeTable, Chair, Sofa, Armchair, Bed, Bookshelf (seeded fill), Desk (with a laptop), Laptop,
+  TVStand, Fridge, Counter, Wardrobe, Cabinet, Rug, FloorLamp, Plant, WallClock, Frame, TrashBin; outdoors Tree, Bush,
+  Bench, StreetLamp, Mailbox, Fence, Stall, Car. Each stands on y = 0, faces +z, and has a footprint in `PROP_SIZE`.
+- **Room:** `<Room w d h wall dado floor lamp windows door>` builds the floor (running 6 m toward the lens), walls
+  inset 1 cm (no coplanar flicker), skirting, a ceiling (no void when the camera tilts up), windows with an outside
+  view and curtains, a door. `onWallOf()` gives the position and yaw of anything hung on a wall (clocks, frames).
+- **Layout as data:** describe the set as a list (`place`, `againstWall`, `around`, `charAt`), draw from that list, and
+  run `checkLayout(list, { room, paths })` before rendering a still. It reports overlapping props, props outside the
+  room and walk paths that cross furniture. Show the issues on screen during the storyboard stage (see
+  `demo/DemoRoom.tsx`) and fix every one before Stage 5.
+- `scatter(seed, n, area, gap, avoid)` places clutter deterministically (never `Math.random`).
+- Plan each shot's layout before its camera: where the characters stand and walk, which 12+ props are in view, what
+  is in the foreground (1–2 m from the lens), and which ONE story prop carries the line being spoken.
+
 ## Real scale and toy feel
 With a character ≈ 1.6–2.0 m tall:
 - door 2.05–2.3 m, window 1.1–1.3 m, table 0.75 m, counter 0.9 m;

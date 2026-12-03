@@ -19,6 +19,7 @@ import {
 } from "./family";
 import type { Build } from "./family";
 import { torsoProfileAt } from "./geometry";
+import { twoBone } from "./gait";
 
 export type ArmPose = {
   /** [shoulder, elbow] in degrees: 0 = hanging straight down, + = raised outward / forward in the arm plane */
@@ -31,6 +32,12 @@ export type ArmPose = {
   lean?: number;
   /** body bob in 1/430 h steps (small hops, nods of the body) */
   bob?: number;
+  /** IK: put the hand center exactly here (upper-body frame, fractions of height; see core/ik.ts reach()). Wins over armL/armR. */
+  handL?: [number, number, number];
+  handR?: [number, number, number];
+  /** IK elbow direction hint (upper-body frame); default: down, out and a little back */
+  elbowL?: [number, number, number];
+  elbowR?: [number, number, number];
 };
 
 const D2R = Math.PI / 180;
@@ -97,6 +104,15 @@ export const torsoRadiusAt = (y: number, l: Layout) => torsoRadius(y, l.torsoY0,
 /** shoulder, elbow and hand center of one arm in the upper-body frame (before stoop, bob, lean and yaw) */
 export const armChain = (pose: ArmPose, side: "L" | "R", l: Layout) => {
   const s = side === "L" ? -1 : 1;
+  const target = side === "L" ? pose.handL : pose.handR;
+  if (target) {
+    const S = new THREE.Vector3(s * l.shoulderX, l.shoulderY, 0.004);
+    const T = new THREE.Vector3(...target);
+    const hint = side === "L" ? pose.elbowL : pose.elbowR;
+    const pole = hint ? new THREE.Vector3(...hint) : new THREE.Vector3(s * 0.55, -0.75, -0.35);
+    const k = twoBone(S, T, l.upper, l.fore, pole);
+    return { S, E: k.joint, H: k.end };
+  }
   const ang = (side === "L" ? pose.armL : pose.armR) ?? [6, 6];
   const fw = (ARM_PLANE_DEG + ((side === "L" ? pose.armLFwd : pose.armRFwd) ?? 0)) * D2R;
   const out = new THREE.Vector3(s * Math.cos(fw), 0, Math.sin(fw));
@@ -106,6 +122,45 @@ export const armChain = (pose: ArmPose, side: "L" | "R", l: Layout) => {
   const E = S.clone().addScaledVector(out, l.upper * Math.sin(r1)).addScaledVector(UP, -l.upper * Math.cos(r1));
   const H = E.clone().addScaledVector(out, l.fore * Math.sin(r2)).addScaledVector(UP, -l.fore * Math.cos(r2));
   return { S, E, H };
+};
+
+/** a natural hanging / swinging arm: shoulder swing (deg, + = forward), elbow flex (deg, always forward),
+ *  abduction (deg, out to the side). Bone lengths never change. Used for the walk arm swing. */
+export const swingChain = (side: "L" | "R", l: Layout, swing: number, elbow: number, abduct = 7) => {
+  const s = side === "L" ? -1 : 1;
+  const a = swing * D2R;
+  const e = Math.max(0, elbow) * D2R;
+  const ab = abduct * D2R;
+  const S = new THREE.Vector3(s * l.shoulderX, l.shoulderY, 0.004);
+  const up = new THREE.Vector3(s * Math.sin(ab), -Math.cos(a) * Math.cos(ab), Math.sin(a) * Math.cos(ab)).normalize();
+  const fo = new THREE.Vector3(s * Math.sin(ab) * 0.6, -Math.cos(a + e), Math.sin(a + e)).normalize();
+  const E = S.clone().addScaledVector(up, l.upper);
+  const H = E.clone().addScaledVector(fo, l.fore);
+  return { S, E, H };
+};
+
+/** a rotation that points local +y along `dir` with a stable roll: local +z follows `hint` (default: forward, or up
+ *  when the limb itself points forward). Never flips, unlike setFromUnitVectors on a straight-down limb. */
+export const alongQuat = (dir: THREE.Vector3, hint?: THREE.Vector3) => {
+  const Y = dir.clone().normalize();
+  let h = hint ? hint.clone() : new THREE.Vector3(0, 0, 1);
+  if (Math.abs(h.clone().normalize().dot(Y)) > 0.92) h = Math.abs(Y.y) < 0.92 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+  const Z = h.addScaledVector(Y, -h.dot(Y)).normalize();
+  const X = new THREE.Vector3().crossVectors(Y, Z);
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z));
+};
+
+/** character frame → upper-body frame (the inverse of toCharacter) */
+export const fromCharacter = (p: THREE.Vector3, l: Layout, pose: ArmPose) => {
+  const q = p.clone();
+  q.applyAxisAngle(X_AXIS, -(pose.lean ?? 0) * D2R);
+  q.y -= (pose.bob ?? 0) / 430;
+  if (l.b.stoop) {
+    q.y -= l.hipY;
+    q.applyAxisAngle(X_AXIS, -l.b.stoop * D2R);
+    q.y += l.hipY;
+  }
+  return q;
 };
 
 /** upper-body frame → character frame (h = 1, before yaw): stoop about the hips, bob, then lean about the feet */

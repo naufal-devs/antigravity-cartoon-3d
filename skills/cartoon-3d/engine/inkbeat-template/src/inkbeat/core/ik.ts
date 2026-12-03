@@ -7,7 +7,7 @@
 //   <Character3D ... pose={{ armR: a.arm, armRFwd: a.fwd }} />
 import * as THREE from "three";
 import type { Build } from "../char/family";
-import { handLocal } from "../char/skeleton";
+import { fromCharacter, handLocal, layoutOf } from "../char/skeleton";
 import type { ArmPose } from "../char/skeleton";
 import type { V3 } from "../types";
 
@@ -47,10 +47,30 @@ export const solveArm = (o: { position: V3; yaw: number; side: "L" | "R"; base?:
   return r;
 };
 
+/** REACH: put a hand exactly on a world point with analytic two-bone IK (fixed bone lengths, elbow down / out / back).
+ * Prefer this over solveArm: it never picks a twisted arm plane. Returns the pose fields to merge into <Character3D pose>,
+ * the hand position actually reached, and err (> 0.02 m = out of reach: move the character or the target).
+ *   const r = reach({ position, yaw, side: "R", target: cupHandle, height, build });
+ *   <Character3D ... pose={{ ...r.pose }} />            // stand still while reaching (walking swings free arms only)
+ */
+export const reach = (o: { position: V3; yaw: number; side: "L" | "R"; target: V3; height?: number; build?: Partial<Build>; base?: ArmPose; elbow?: V3 }) => {
+  const h = o.height ?? 1.7;
+  const l = layoutOf(o.build);
+  // world -> character frame (h = 1, no yaw) -> upper-body frame
+  const d = new THREE.Vector3(o.target[0] - o.position[0], o.target[1] - o.position[1], o.target[2] - o.position[2]).divideScalar(h);
+  d.applyAxisAngle(new THREE.Vector3(0, 1, 0), -o.yaw);
+  const local = fromCharacter(d, l, o.base ?? {});
+  const t: [number, number, number] = [local.x, local.y, local.z];
+  const pose: ArmPose = o.side === "L" ? { handL: t, ...(o.elbow ? { elbowL: o.elbow } : {}) } : { handR: t, ...(o.elbow ? { elbowR: o.elbow } : {}) };
+  const hand = handWorld({ position: o.position, yaw: o.yaw, pose: { ...(o.base ?? {}), ...pose }, side: o.side, height: h, build: o.build });
+  const err = Math.hypot(hand[0] - o.target[0], hand[1] - o.target[1], hand[2] - o.target[2]);
+  return { pose, hand, err };
+};
+
 /** HOLD A PROP IN FRONT without covering the face. The family's chin sits at about 0.7 of the height (lower on kids),
  * so a hand raised to ~0.6 h puts a book or a phone in front of the face. Keep held props at chest or belly height
  * (up ≈ 0.42–0.5 h; kids ≈ 0.38–0.44 h), a little forward and to the side, and let the camera look down a touch.
- * Returns the arm pose to pass to Character3D and the hand position to put the prop at. */
+ * Returns the arm pose to pass to Character3D and the hand position to put the prop at (analytic IK, see reach()). */
 export const holdInFront = (o: { position: V3; yaw: number; height?: number; side?: "L" | "R"; forward?: number; up?: number; out?: number; build?: Partial<Build> }) => {
   const h = o.height ?? 1.7;
   const side = o.side ?? "R";
@@ -60,8 +80,6 @@ export const holdInFront = (o: { position: V3; yaw: number; height?: number; sid
   const fw = (o.forward ?? 0.2) * h;
   const ou = (o.out ?? 0.09) * h * s;
   const target: V3 = [o.position[0] + f[0] * fw + r[0] * ou, o.position[1] + (o.up ?? 0.46) * h, o.position[2] + f[2] * fw + r[2] * ou];
-  const a = solveArm({ position: o.position, yaw: o.yaw, side, target, height: h, build: o.build });
-  const pose = side === "R" ? { armR: a.arm, armRFwd: a.fwd } : { armL: a.arm, armLFwd: a.fwd };
-  const hand = handWorld({ position: o.position, yaw: o.yaw, pose, side, height: h, build: o.build });
-  return { pose, hand, err: a.err };
+  const a = reach({ position: o.position, yaw: o.yaw, side, target, height: h, build: o.build });
+  return { pose: a.pose, hand: a.hand, err: a.err };
 };
