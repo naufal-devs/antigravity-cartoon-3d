@@ -42,7 +42,22 @@ A studio-grade **5-stage Google Antigravity skill** for producing **9:16 vertica
   view, door) and `checkLayout()` that flags overlapping props and walk paths through furniture before you render a
   storyboard still.
 
-<img src="assets/preview/room_layout.jpg" width="320" alt="a room built with the layout kit" />
+**Anatomical arms (cartoon proportions):** shoulders at the side of the torso under a rounded deltoid, two straight
+bones per limb with hinge elbows and knees (no more bent "noodle" arms):
+
+| Before | After |
+|---|---|
+| ![arms before](assets/preview/arms_before.jpg) | ![arms after](assets/preview/arms_after.jpg) |
+
+- **Sitting:** `sitOn()` + `pose.sit` (hips on the cushion, knees at the front edge, feet on the floor).
+- **Smooth camera, measured:** `cameraReport()` flags snaps, whip-speed drifts and zoom pumping per shot;
+  `smoothed()` turns any follow camera into a soft, deterministic one.
+- **House rules:** [`references/rules-do-and-dont.md`](skills/cartoon-3d/references/rules-do-and-dont.md), the DO / DON'T standard for
+  characters, layout, camera angles, smooth moves and transitions, anti AI-slop, and a checklist before every approval.
+- **Variety gate:** `tools/variety.py` keeps a fingerprint of every video and refuses a new one that looks too much
+  like the last five (same place, layout, mood, opening shot...).
+
+<img src="assets/preview/room_layout.jpg" width="320" alt="a room built with the layout kit, a seated elder, a walking adult and a kid holding a mug" />
 
 ## ✨ Key Features (v2 Upgrade)
 

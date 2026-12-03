@@ -2,6 +2,7 @@
 // placed by IK is exactly where the drawn hand is. All lengths are fractions of the character's height (h = 1).
 import * as THREE from "three";
 import {
+  ARM_R,
   ARM_PLANE_DEG,
   buildOf,
   FOREARM,
@@ -19,6 +20,7 @@ import {
 } from "./family";
 import type { Build } from "./family";
 import { torsoProfileAt } from "./geometry";
+import { TORSO_DEPTH } from "./family";
 import { twoBone } from "./gait";
 
 export type ArmPose = {
@@ -86,7 +88,9 @@ export const layoutOf = (build?: Partial<Build>): Layout => {
     torsoH,
     hipY: torsoY0 + HIP_T * torsoH,
     shoulderY,
-    shoulderX: torsoRadius(shoulderY, torsoY0, torsoH, b) * SHOULDER_IN,
+    // anatomy: the shoulder joint (glenohumeral) sits at the SIDE of the torso, not inside it; the deltoid ball
+    // covers the joint, so the arm hangs from the edge of the body instead of hooking over its top
+    shoulderX: torsoRadius(shoulderY, torsoY0, torsoH, b) * Math.max(SHOULDER_IN, 0.97) + ARM_R[0] * b.limb * 0.45,
     upper: UPPER_ARM * b.armLength,
     fore: FOREARM * b.armLength,
     neckY0: torsoTop - torsoH * 0.2,
@@ -111,7 +115,7 @@ export const armChain = (pose: ArmPose, side: "L" | "R", l: Layout) => {
     const hint = side === "L" ? pose.elbowL : pose.elbowR;
     const pole = hint ? new THREE.Vector3(...hint) : new THREE.Vector3(s * 0.55, -0.75, -0.35);
     const k = twoBone(S, T, l.upper, l.fore, pole);
-    return { S, E: k.joint, H: k.end };
+    return { S, E: clearElbow(S, k.joint, k.end, l, s), H: k.end };
   }
   const ang = (side === "L" ? pose.armL : pose.armR) ?? [6, 6];
   const fw = (ARM_PLANE_DEG + ((side === "L" ? pose.armLFwd : pose.armRFwd) ?? 0)) * D2R;
@@ -121,22 +125,86 @@ export const armChain = (pose: ArmPose, side: "L" | "R", l: Layout) => {
   const S = new THREE.Vector3(s * l.shoulderX, l.shoulderY, 0.004);
   const E = S.clone().addScaledVector(out, l.upper * Math.sin(r1)).addScaledVector(UP, -l.upper * Math.cos(r1));
   const H = E.clone().addScaledVector(out, l.fore * Math.sin(r2)).addScaledVector(UP, -l.fore * Math.cos(r2));
-  return { S, E, H };
+  return { S, E: clearElbow(S, E, H, l, s), H };
 };
 
-/** a natural hanging / swinging arm: shoulder swing (deg, + = forward), elbow flex (deg, always forward),
- *  abduction (deg, out to the side). Bone lengths never change. Used for the walk arm swing. */
-export const swingChain = (side: "L" | "R", l: Layout, swing: number, elbow: number, abduct = 7) => {
+/** joint limits (degrees), from human anatomy: the elbow and the knee only flex one way */
+export const JOINT_LIMITS = { elbow: [0, 145], shoulderFlex: [-50, 170], knee: [0, 150] } as const;
+
+/** is a point inside the torso (with a margin)? torso = an elliptic cross-section that follows the profile */
+export const insideTorso = (p: THREE.Vector3, l: Layout, margin: number) => {
+  if (p.y < l.torsoY0 - 0.01 || p.y > l.torsoTop) return false;
+  const rx = torsoRadiusAt(Math.min(Math.max(p.y, l.torsoY0), l.torsoTop), l);
+  if (rx <= 0) return false;
+  const rz = rx * TORSO_DEPTH * l.b.torsoDepth;
+  return Math.hypot(p.x / (rx + margin), p.z / (rz + margin)) < 1;
+};
+
+/** keep the elbow out of the torso by swinging it about the shoulder-hand axis (both bone lengths stay exact) */
+export const clearElbow = (S: THREE.Vector3, E: THREE.Vector3, H: THREE.Vector3, l: Layout, side: number) => {
+  const margin = ARM_R[0] * l.b.limb * 1.05;
+  if (!insideTorso(E, l, margin)) return E;
+  const axis = H.clone().sub(S);
+  if (axis.lengthSq() < 1e-8) return E;
+  axis.normalize();
+  const v = E.clone().sub(S);
+  for (let k = 1; k <= 30; k++) {
+    for (const sg of [1, -1]) {
+      const c = S.clone().add(v.clone().applyAxisAngle(axis, sg * k * 4 * D2R));
+      if (c.x * side > E.x * side && !insideTorso(c, l, margin)) return c;
+    }
+  }
+  return E;
+};
+
+/** a natural hanging / swinging arm: shoulder swing (deg, + = forward), elbow flex (deg, forward only, clamped to
+ *  the anatomical range), abduction (deg, out to the side). The abduction grows just enough for the elbow and the
+ *  hand to clear the torso, so the arm stays two straight bones and never bows around the body. */
+export const swingChain = (side: "L" | "R", l: Layout, swing: number, elbow: number, abduct = 5) => {
   const s = side === "L" ? -1 : 1;
-  const a = swing * D2R;
-  const e = Math.max(0, elbow) * D2R;
-  const ab = abduct * D2R;
+  const a = Math.min(JOINT_LIMITS.shoulderFlex[1], Math.max(JOINT_LIMITS.shoulderFlex[0], swing)) * D2R;
+  const e = Math.min(JOINT_LIMITS.elbow[1], Math.max(JOINT_LIMITS.elbow[0], elbow)) * D2R;
   const S = new THREE.Vector3(s * l.shoulderX, l.shoulderY, 0.004);
-  const up = new THREE.Vector3(s * Math.sin(ab), -Math.cos(a) * Math.cos(ab), Math.sin(a) * Math.cos(ab)).normalize();
-  const fo = new THREE.Vector3(s * Math.sin(ab) * 0.6, -Math.cos(a + e), Math.sin(a + e)).normalize();
-  const E = S.clone().addScaledVector(up, l.upper);
-  const H = E.clone().addScaledVector(fo, l.fore);
-  return { S, E, H };
+  const margin = ARM_R[0] * l.b.limb * 1.05;
+  const build = (abDeg: number) => {
+    const ab = abDeg * D2R;
+    const up = new THREE.Vector3(s * Math.sin(ab), -Math.cos(a) * Math.cos(ab), Math.sin(a) * Math.cos(ab)).normalize();
+    // a real elbow is a hinge: the forearm turns about the axis across the upper arm, toward the front (+z)
+    const hinge = new THREE.Vector3().crossVectors(up, new THREE.Vector3(0, 0, 1));
+    if (hinge.lengthSq() < 1e-6) hinge.set(-1, 0, 0);
+    const fo = up.clone().applyAxisAngle(hinge.normalize(), e);
+    const E = S.clone().addScaledVector(up, l.upper);
+    const H = E.clone().addScaledVector(fo.normalize(), l.fore);
+    return { E, H };
+  };
+  let ab = abduct;
+  let c = build(ab);
+  while (ab < 30 && (insideTorso(c.E, l, margin) || insideTorso(c.H, l, margin * 0.8))) c = build((ab += 1.5));
+  return { S, E: c.E, H: c.H };
+};
+
+/** two straight bones with a small rounded joint: the polyline a limb tube follows (never a banana curve) */
+export const jointPath = (a: THREE.Vector3, j: THREE.Vector3, b: THREE.Vector3, fillet: number, n = 30) => {
+  const d1 = j.clone().sub(a);
+  const d2 = b.clone().sub(j);
+  const L1 = d1.length();
+  const L2 = d2.length();
+  const f1 = Math.min(fillet, L1 * 0.35);
+  const f2 = Math.min(fillet, L2 * 0.35);
+  const p0 = j.clone().addScaledVector(d1.normalize(), -f1);
+  const p1 = j.clone().addScaledVector(d2.normalize(), f2);
+  const pts: THREE.Vector3[] = [];
+  const n1 = Math.max(3, Math.round(n * 0.45));
+  const nj = Math.max(4, Math.round(n * 0.15));
+  const n2 = Math.max(3, n - n1 - nj);
+  for (let i = 0; i < n1; i++) pts.push(a.clone().lerp(p0, i / n1));
+  for (let i = 0; i < nj; i++) {
+    const u = i / nj;
+    // quadratic bezier p0 -> j -> p1 rounds the joint
+    pts.push(p0.clone().multiplyScalar((1 - u) * (1 - u)).addScaledVector(j, 2 * u * (1 - u)).addScaledVector(p1, u * u));
+  }
+  for (let i = 0; i <= n2; i++) pts.push(p1.clone().lerp(b, i / n2));
+  return pts;
 };
 
 /** a rotation that points local +y along `dir` with a stable roll: local +z follows `hint` (default: forward, or up

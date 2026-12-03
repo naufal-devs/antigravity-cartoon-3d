@@ -1,3 +1,6 @@
+> The full house rules (anti AI-slop, camera angles, smooth moves, layout, variety gate) live in
+> [rules-do-and-dont.md](./rules-do-and-dont.md); this page is the short version.
+
 # 3D Stylized World, Cameras, VFX & Captions (`/cartoon-3d`)
 > **Antigravity Edition** by [naufal-devs](https://github.com/naufal-devs)
 

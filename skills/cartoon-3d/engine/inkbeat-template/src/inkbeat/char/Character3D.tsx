@@ -34,7 +34,6 @@ import {
   NECK_R,
   SKIN,
   THUMB,
-  TORSO_DEPTH,
   TORSO_R,
 } from "./family";
 import type { Build, FaceStyle } from "./family";
@@ -60,8 +59,8 @@ import type { HandPropKind } from "./handProps";
 import { Inked } from "./Inked";
 import { charMat, faceMat, hullUniforms, inkMat, skinMat } from "./material";
 import type { FaceUniforms } from "./material";
-import { alongQuat, armChain, layoutOf, swingChain, toCharacter, torsoRadiusAt } from "./skeleton";
-import { solveGait } from "./gait";
+import { alongQuat, armChain, jointPath, layoutOf, swingChain, toCharacter } from "./skeleton";
+import { legBones, solveGait, solveSit } from "./gait";
 import type { GaitKind, GaitParams } from "./gait";
 import type { ArmPose, Layout } from "./skeleton";
 
@@ -112,6 +111,8 @@ export type Pose = ArmPose & {
   gait?: GaitKind | Partial<GaitParams>;
   /** 0..1 blend from standing into the full gait (start / stop) */
   walkAmt?: number;
+  /** SIT: seat height in metres (chair ≈ 0.47, sofa ≈ 0.45, bench ≈ 0.47). Place with sitOn() (sets/layout.ts). */
+  sit?: number;
   /** head roll (degrees, + = toward the character's right), nod (+ = down), extra turn (+ = toward its left) */
   headTilt?: number;
   headNod?: number;
@@ -189,21 +190,6 @@ export const headOf = (position: V3, height = 1.7, build?: Partial<Build>, pose:
   return [position[0], position[1] + p.y * height, position[2] + p.z * height];
 };
 
-// push a point out of the torso so sleeves never sink into it
-const clearTorso = (p: THREE.Vector3, l: Layout, margin: number) => {
-  const rx = torsoRadiusAt(p.y, l);
-  if (rx > 0) {
-    const rz = rx * TORSO_DEPTH * l.b.torsoDepth;
-    const e = Math.hypot(p.x / (rx * 1.08 + margin), p.z / (rz * 1.08 + margin));
-    if (e < 1 && e > 1e-4) {
-      p.x /= e;
-      p.z /= e;
-    }
-  }
-  return p;
-};
-
-const curvePts = (ctrl: THREE.Vector3[], n: number) => new THREE.CatmullRomCurve3(ctrl, false, "centripetal").getPoints(n);
 
 export const Character3D: React.FC<CharacterProps> = (props) => {
   const { position } = props;
@@ -248,9 +234,14 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
   const walking = pose.walk !== undefined;
   const ph = pose.walk ?? 0;
   // the whole lower body comes from the gait solve (standing = soft knees, flat feet)
-  const gaitKey = walking ? [ph.toFixed(4), JSON.stringify(pose.gait ?? "walk"), (pose.walkAmt ?? 1).toFixed(3)].join("|") : "stand";
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const gs = useMemo(() => solveGait(l, ph, pose.gait, walking ? pose.walkAmt ?? 1 : 0), [JSON.stringify(b), gaitKey]);
+  const sitting = pose.sit !== undefined && !walking;
+  const gaitKey = sitting ? `sit${(pose.sit ?? 0).toFixed(3)}|${height.toFixed(3)}` : walking ? [ph.toFixed(4), JSON.stringify(pose.gait ?? "walk"), (pose.walkAmt ?? 1).toFixed(3)].join("|") : "stand";
+  const gs = useMemo(
+    () => (sitting ? solveSit(l, (pose.sit ?? 0.47) / height) : solveGait(l, ph, pose.gait, walking ? pose.walkAmt ?? 1 : 0)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [JSON.stringify(b), gaitKey],
+  );
+  void legBones;
   const walkBob = gs.pelvisY;
   const rollSeed = strHash(String(seed) + "roll") * 2 - 1;
   const seedRoll = Math.sign(rollSeed || 1) * (HEAD_ROLL[0] + (HEAD_ROLL[1] - HEAD_ROLL[0]) * Math.abs(rollSeed));
@@ -299,23 +290,19 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
       // an arm with its own pose (holding, pointing, IK) keeps it while walking; a free arm swings with the gait
       const own = side === "L" ? pose.armL !== undefined || pose.handL !== undefined : pose.armR !== undefined || pose.handR !== undefined;
       const sw = gs.arms[side];
-      const { S, E, H } = !own && walking ? swingChain(side, l, sw.swing, sw.elbow) : !own ? swingChain(side, l, 0, 8) : armChain(pose, side, l);
+      const { S, E, H } = !own && (walking || sitting) ? swingChain(side, l, sw.swing, sw.elbow) : !own ? swingChain(side, l, 0, 8) : armChain(pose, side, l);
       const fore = H.clone().sub(E).normalize();
       const wrist = H.clone().addScaledVector(fore, -HAND_R * b.hand * 0.85);
-      // the sleeve starts inside the torso, so its open end never shows at the shoulder
-      const S0 = new THREE.Vector3(S.x * 0.5, S.y - 0.025, S.z);
-      const raw = curvePts([S0, S, E, wrist], 28);
-      const cleared = raw.map((p, i) => (i < 6 || i > raw.length - 3 ? p : clearTorso(p.clone(), l, ARM_R[0] * b.limb)));
-      // refit a smooth curve through every fourth cleared point, so pushing out of the torso never leaves a kink
-      const pts = curvePts(cleared.filter((_, i) => i % 4 === 0 || i === cleared.length - 1), 28);
+      // two straight bones and a rounded elbow (anatomy), starting at the shoulder joint under the deltoid ball
+      const pts = jointPath(S, E, wrist, ARM_R[0] * b.limb * 1.1, 30);
       const geo = taperTube(pts, ARM_R[0] * b.limb, ARM_R[1] * b.limb, 34, 14);
-      return { geo, hand: H, wrist, fore, side: s };
+      return { geo, hand: H, wrist, fore, side: s, shoulder: S };
     };
     const leg = (side: 1 | -1) => {
       const g = gs.legs[side < 0 ? "L" : "R"];
       // the hip joint sits inside the pelvis; start the pant leg a little higher so the joint never shows
       const top = g.hip.clone().add(new THREE.Vector3(-side * 0.004, 0.03, 0));
-      const pts = curvePts([top, g.hip, g.knee, g.ankle], 34);
+      const pts = [top, ...jointPath(g.hip, g.knee, g.ankle, LEG_R[0] * b.limb * 1.1, 34)];
       const r = LEG_R.map((x) => x * b.limb) as [number, number];
       return { geo: taperTube(pts, r[0], r[1], 34, 16), ankle: g.ankle, pitch: g.pitch, r1: r[1], dir: g.ankle.clone().sub(g.knee).normalize() };
     };
@@ -370,7 +357,7 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
             </group>
           </group>
         ))}
-        <group position={[0, bob, 0]}>
+        <group position={[0, bob, gs.pelvisZ ?? 0]}>
           {/* upper body: stoops about the hips */}
           <group position={[0, l.hipY, 0]} rotation={[(b.stoop + gs.lean) * D2R, gs.chestYaw, 0]}>
             <group position={[0, -l.hipY, 0]}>
@@ -382,6 +369,8 @@ export const Character3D: React.FC<CharacterProps> = (props) => {
               {[limbs.aL, limbs.aR].map((a, i) => (
                 <group key={i}>
                   <Inked geo={a.geo} mat={sleeveMat} ink={ink("limb")} under={under("limb")} cast={cast} />
+                  {/* deltoid: a rounded shoulder over the joint, so the arm hangs from the side of the body */}
+                  <Inked geo={sphere()} mat={sleeveMat} ink={ink("limb", 0.9)} under={under("limb")} cast={cast} position={a.shoulder} scale={ARM_R[0] * b.limb * 1.22} />
                   <Inked geo={cuffGeo()} mat={cuffMat} ink={ink("limb", 0.6)} under={0.2} cast={cast} position={a.wrist} quaternion={quatAlong(a.fore)} scale={[ARM_R[1] * b.limb * 1.18, ARM_R[1] * b.limb * 0.75, ARM_R[1] * b.limb * 1.18]} />
                   <group position={a.hand} quaternion={quatAlong(a.fore)}>
                     <Inked geo={handGeo()} mat={skinM} ink={ink("hand")} under={under("hand")} cast={cast} scale={handScale} />

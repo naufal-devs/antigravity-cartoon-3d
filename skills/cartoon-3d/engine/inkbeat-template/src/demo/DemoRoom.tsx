@@ -12,7 +12,7 @@ import { walkAlong } from "../inkbeat/core/locomotion";
 import { moodOf } from "../inkbeat/core/moods";
 import { aim } from "../inkbeat/core/rig";
 import { View } from "../inkbeat/core/View";
-import { againstWall, charAt, checkLayout, place } from "../inkbeat/sets/layout";
+import { againstWall, charAt, checkLayout, place, sitOn } from "../inkbeat/sets/layout";
 import { Bookshelf, Cabinet, CoffeeTable, FloorLamp, Frame, Plant, Rug, Sofa, TVStand, WallClock } from "../inkbeat/sets/props";
 import { Room, onWallOf } from "../inkbeat/sets/room";
 import type { RoomSpec } from "../inkbeat/sets/room";
@@ -49,6 +49,8 @@ export const DemoRoom: React.FC = () => {
   const w = walkAlong({ path: WALK_PATH, start: 0.3, t, height: a.height });
   const kidYaw = Math.atan2(w.position[0] - KID_AT[0], w.position[2] - KID_AT[2]);
   const mug = holdInFront({ position: KID_AT, yaw: kidYaw, height: k.height, build: k.build, up: 0.42, forward: 0.16 });
+  const e = CAST.elder;
+  const seat = sitOn(at("sofa"), e.height, { offset: -0.45 });
   const cam = aim([0.35, 1.7, 6.3], [0.1, 0.9, -0.5], 52, 0.45);
   const clock = onWallOf(ROOM, "back", -1.9, 1.95);
   const fr1 = onWallOf(ROOM, "back", 0.1, 1.55);
@@ -71,6 +73,7 @@ export const DemoRoom: React.FC = () => {
         </Room>
         <Character3D {...a} position={w.position} yaw={w.yaw} t={t} face={{ eyes: "open", mouth: "smile" }} pose={{ walk: w.phase, walkAmt: w.amount }} faceCamera={w.done ? cam.pos : undefined} />
         <Character3D {...k} position={KID_AT} yaw={kidYaw} t={t + 2} face={{ eyes: "open", mouth: "grin" }} pose={{ ...mug.pose }} hold="mug" />
+        <Character3D {...e} position={seat.position} yaw={seat.yaw} t={t + 5} face={{ eyes: "open", mouth: "smile" }} pose={{ sit: seat.sit, headYaw: 25 }} />
         <CastLight at={headOf(w.position, a.height, a.build)} cam={cam.pos} mood={m} />
       </View>
       {ISSUES.length ? (

@@ -25,6 +25,8 @@ export const Root: React.FC = () => (
     <Composition id="DemoWalkSheet34" component={DemoWalkSheet} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 6, yawDeg: 40 }} />
     <Composition id="DemoWalk" component={DemoWalk} durationInFrames={WALK_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ gait: "walk" }} />
     <Composition id="DemoRoom" component={DemoRoom} durationInFrames={ROOM_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="DemoArmFront" component={DemoWalkSheet} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 3, yawDeg: 0, zoom: 2.4 }} />
+    <Composition id="DemoArmSide" component={DemoWalkSheet} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 3, yawDeg: 90, zoom: 2.4 }} />
     <Composition id="DemoMoveSub" component={DemoMove} durationInFrames={MOVE_FRAMES * SUB} fps={30 * SUB} width={1080} height={1920} defaultProps={{ sub: true }} />
   </>
 );

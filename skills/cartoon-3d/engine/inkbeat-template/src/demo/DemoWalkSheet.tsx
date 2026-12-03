@@ -10,12 +10,12 @@ import { moodOf } from "../inkbeat/core/moods";
 import { aim } from "../inkbeat/core/rig";
 import { View } from "../inkbeat/core/View";
 
-export const DemoWalkSheet: React.FC<{ n?: number; yawDeg?: number }> = ({ n = 6, yawDeg = 90 }) => {
+export const DemoWalkSheet: React.FC<{ n?: number; yawDeg?: number; zoom?: number }> = ({ n = 6, yawDeg = 90, zoom = 1 }) => {
   const ready = useFonts();
   if (!ready) return <AbsoluteFill style={{ background: "#1a1220" }} />;
   const m = moodOf("day");
   const span = 1.05;
-  const cam = aim([0, 1.0, 9.5], [0, 0.9, 0], 30, 0.5);
+  const cam = aim([0, 1.0, 9.5 / zoom], [0, 0.95, 0], 30, 0.5);
   const c = CAST.adult;
   return (
     <AbsoluteFill style={{ background: "#1a1220" }}>

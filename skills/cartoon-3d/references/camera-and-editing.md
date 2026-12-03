@@ -1,3 +1,7 @@
+> **Smoothness is measured, not eyeballed:** run `cameraReport(cam, t0, t1, { profile: "shorts" | "calm", allow })`
+> (core/camcheck.ts) on every shot and put follow cameras through `smoothed()`. Angles, moves and transitions:
+> [rules-do-and-dont.md](./rules-do-and-dont.md) sections 3–4.
+
 # Camera and editing
 
 ## The beat rig (Shorts)

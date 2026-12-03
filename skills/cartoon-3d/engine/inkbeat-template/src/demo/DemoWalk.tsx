@@ -11,6 +11,7 @@ import { M, boxG } from "../inkbeat/core/kit";
 import { walkAlong } from "../inkbeat/core/locomotion";
 import { moodOf } from "../inkbeat/core/moods";
 import { aim } from "../inkbeat/core/rig";
+import { smoothed } from "../inkbeat/core/camcheck";
 import { View } from "../inkbeat/core/View";
 
 export const WALK_FRAMES = 120;
@@ -25,8 +26,14 @@ export const DemoWalk: React.FC<{ gait?: "walk" | "brisk" | "jog" | "stroll" | "
   const k = CAST.kid;
   const wa = walkAlong({ path: [[-1.7, -0.6], [0.1, -0.3], [0.6, 1.0]], start: 0.2, t, height: a.height, gait });
   const wk = walkAlong({ path: [[1.9, -1.2], [0.6, -1.0], [-0.6, -1.4]], start: 0.6, t, height: k.height, gait: "brisk" });
-  const follow = [wa.position[0] * 0.35, 0, wa.position[2] * 0.25];
-  const cam = aim([follow[0] + 0.3, 1.6, follow[2] + 6.4], [follow[0], 0.8, follow[2] - 0.3], 36, 0.42);
+  // a follow camera through smoothed(): it trails the walker softly, never glued to it (rules §4)
+  const rawCam = (tt: number) => {
+    const p = walkAlong({ path: [[-1.7, -0.6], [0.1, -0.3], [0.6, 1.0]], start: 0.2, t: tt, height: a.height, gait }).position;
+    const fx = p[0] * 0.35;
+    const fz = p[2] * 0.25;
+    return aim([fx + 0.3, 1.6, fz + 6.4], [fx, 0.8, fz - 0.3], 36, 0.42);
+  };
+  const cam = smoothed(rawCam, t, 1.1);
   return (
     <AbsoluteFill style={{ background: "#1a1220" }}>
       <View mood={m} cam={cam} t={t} focus={headOf(wa.position, a.height, a.build)} blur={0.3}>

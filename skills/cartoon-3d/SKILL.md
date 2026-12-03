@@ -18,6 +18,7 @@ Follow this **5-stage gated workflow** strictly in order.
 **MANDATORY RULE:** Every stage **MUST be reviewed and approved by the user** before advancing to the next stage. Never jump to full video rendering before inspecting the combined `stills/storyboard.png`.
 
 ## Studio References (Read Before Building Stage 4!)
+- **⭐ THE HOUSE RULES — Do & Don't for characters, layout, camera angles, smooth moves & transitions, anti AI-slop, variety:** [references/rules-do-and-dont.md](./references/rules-do-and-dont.md) (read first; tick its checklist before every approval)
 - **Ink Outlines, Grade, Moods & Lighting:** [references/look-and-ink.md](./references/look-and-ink.md)
 - **3D Articulated Character Family, 3/4 Heads & Acting:** [references/characters.md](./references/characters.md)
 - **Rig, Walk Cycle (planted feet, knee IK, heel-toe roll) & Reaching IK:** [references/rig-and-locomotion.md](./references/rig-and-locomotion.md)
@@ -53,7 +54,7 @@ If the user has not provided basic details, ask at most 4 short questions:
 3. **Target duration** (e.g., `45s` or `60s`)
 4. **Lead characters & narrator tone** (e.g., curious rookie vs expert guide; witty / dramatic / playful)
 
-**Unique Setting Rule:** Never recycle the same opening location or camera layout across consecutive videos. Give every story a fresh architectural 3D setting & distinct opening composition. Summarize the concept in 2–3 lines (3D locations, custom 3D cast overrides, conflict + payoff) and **ask approval to proceed to Stage 2**.
+**Unique Setting Rule:** Never recycle the same opening location or camera layout across consecutive videos (enforced in Stage 4 by `plan/fingerprint.json` + `tools/variety.py`). Give every story a fresh architectural 3D setting & distinct opening composition. Summarize the concept in 2–3 lines (3D locations, custom 3D cast overrides, conflict + payoff) and **ask approval to proceed to Stage 2**.
 
 ---
 
@@ -80,20 +81,24 @@ Offer **Voice Over options**:
 
 ## Stage 4: Word-Anchored Plan, 3D InkBeat World & Storyboard (`storyboard.png`)
 1. Initialize the project via `& "$TOOLS\init_inkbeat_project.ps1" -Slug "<slug>"` (builds directly on the InkBeat Remotion 4 + R3F starter — **DO NOT rebuild** `PostFX`, `Character3D`, `char/gait.ts`, `char/skeleton.ts`, `core/rig.ts`, `core/ik.ts`, `core/locomotion.ts`, `core/moods.ts`, `core/shadows.ts`, `mat/materials.ts`, `mat/paint.ts`, `mat/sky.tsx`, or `sets/*`!).
-2. **Plan First (`plan/plan_src.py`):** Anchor every camera beat, mood shift, character pose/expression, caption, and sound-off tag to exact word timestamps from `timeline.json` (Shorts target: **56 ± 4 beats/min**, nonstop smooth drift, moves start 6 frames early, pushes outnumber pulls 2:1, ~0 hard cuts; Long-form 16:9: calm 3–6 s holds, zero drift, classic coverage).
-3. **Build Rich Architectural 3D Sets & 3D Cast:**
+2. **Variety Gate:** write `plan/fingerprint.json` (location, archetype, mood, palette, opening, camHeight, heroProp, cast) and run `& $PY "$TOOLS\variety.py"` — fix every field it flags (exit 2 = too similar to a recent video). Commit it with `--commit` after the final render.
+3. **Plan First (`plan/plan_src.py`):** Anchor every camera beat, mood shift, character pose/expression, caption, and sound-off tag to exact word timestamps from `timeline.json` (Shorts target: **56 ± 4 beats/min**, nonstop smooth drift, moves start 6 frames early, pushes outnumber pulls 2:1, ~0 hard cuts; Long-form 16:9: calm 3–6 s holds, zero drift, classic coverage).
+4. **Build Rich Architectural 3D Sets & 3D Cast (follow rules-do-and-dont.md §1–§2):**
    - **Real 3D Toon Characters (`Character3D.tsx`):** Customize `char/cast.ts` inside one cohesive family (`char/family.ts`) — lit & colored shadow sides, 3/4 heads (`threeQuarter: 22°`), heavier inverted-hull character ink, two-bone arm IK (`solveArm`, `holdInFront`) so props sit cleanly IN hand, deterministic blinking & acting!
+   - **Anatomical rig:** limbs are two straight bones with hinge joints (elbow/knee bend one way, within `JOINT_LIMITS`); arms hang from the side of the torso under a deltoid. Seat characters with `sitOn()` + `pose.sit`.
    - **Walking & Reaching (never hand-animate positions):** move every walking character with `walkAlong({ path, start, t, height, gait })` and pass `pose={{ walk: w.phase, walkAmt: w.amount, gait }}` (planted feet, knee IK, heel-toe roll, arm swing); pose hands with `reach()` / `holdInFront()` (analytic IK, elbows never twisted). See `rig-and-locomotion.md`.
    - **Layout First (`sets/room.tsx`, `sets/props.tsx`, `sets/layout.ts`):** build interiors with `<Room>` and the prop library, describe each set as a layout list (`place`, `againstWall`, `around`, `charAt`) and run `checkLayout(list, { room, paths })`; zero issues before any still.
    - **Rich Lived-In Sets (≥12 props per framing, real scale, zero PowerPoint easels, zero empty sky voids):** Use painted procedural textures (`mat/paint.ts`), act-based lighting moods (`day`, `dusk`, `night`, `cold`, `lamp`, `golden`), warm-vs-cool contrast, colored shadows, and unlit high-contrast diegetic sound-off tags on key objects.
+   - **Camera (rules §3–§4):** pick each angle and move for a reason, vary camera height and shot size, keep the 180° rule and screen direction, ease every move, put follow cams through `smoothed()`, and check every shot with `cameraReport(..., { profile: "shorts" })` (whip/punch windows in `allow`).
+   - **Anti AI-slop (rules §5):** no generic centered stock compositions, glow-everything, gibberish text, idle clones or AI-cliché narration.
    - **Determinism & Zero Flicker:** Every frame MUST be a pure function of `frame` (zero `Math.random`, zero `Date.now`, zero `Object3D.id` caches, `offset ≥ 1 cm` on coplanar walls).
-4. **Typecheck & Rig Gate:** Run `npx tsc --noEmit` and `npm run test:rig` (must print `ALL RIG CHECKS PASSED`) — fix all errors before bundling! When a shot has walking, also render `DemoWalkSheet` once to eyeball the stride.
-5. **Render Look-Dev / Storyboard Stills (GPU Locked!):**
+5. **Typecheck & Rig Gate:** Run `npx tsc --noEmit` and `npm run test:rig` (must print `ALL RIG CHECKS PASSED` and `ALL CAMERA CHECKS PASSED`) — fix all errors before bundling! When a shot has walking, also render `DemoWalkSheet` once to eyeball the stride.
+6. **Render Look-Dev / Storyboard Stills (GPU Locked!):**
    - Always wrap Remotion GPU commands in `gpu_lock.py` so two renders never collide on the GPU!
    - Bundle once: `npx remotion bundle src/index.ts --out-dir=build`
    - Export 1 representative still per beat/scene (`stills/s_01.png`, ...) via `& $PY "$TOOLS\gpu_lock.py" -- npx remotion still build <Comp> stills/s_01.png --frame=<f> --gl=angle --timeout=240000`
    - Stitch into **1 combined overview grid (`stills/storyboard.png`)** via `& $PY "$TOOLS\storyboard.py" 4`.
-6. Visually inspect `stills/storyboard.png` (check physical plausibility, zero interpenetration, zero empty sky/missing ceiling, faces in upper 30–45% above 70% captions, crisp ink outlines, mean L\* ≥ 50 on day scenes), share it with the user, and **ask approval** before Stage 5.
+7. Tick the checklist in rules-do-and-dont.md §8, then visually inspect `stills/storyboard.png` (check physical plausibility, zero interpenetration, zero empty sky/missing ceiling, faces in upper 30–45% above 70% captions, crisp ink outlines, mean L\* ≥ 50 on day scenes), share it with the user, and **ask approval** before Stage 5.
 
 ---
 
@@ -108,4 +113,5 @@ Offer **Voice Over options**:
    - **Flicker & Broken-Tab Check:** `& $PY "$TOOLS\flicker.py" out/picture.mp4` (exit code 3 = broken tab stride → re-render at lower concurrency!).
    - **Pacing & Brightness Check:** `& $PY "$TOOLS\analyze_pacing.py" <slug>.mp4` (verify Shorts targets: beats/min, % still, % fast, hard cuts, mean L\*).
    - **Stream & Visual Check:** `ffprobe` + inspect 2–3 frames from final MP4 (zero black frames or missing textures), then clean up `build/` & temp `out/picture.mp4`.
-4. Hand over `reels/cartoon-3d/<slug>/<slug>.mp4`.
+4. Record the variety fingerprint: `& $PY "$TOOLS\variety.py" --commit`.
+5. Hand over `reels/cartoon-3d/<slug>/<slug>.mp4`.

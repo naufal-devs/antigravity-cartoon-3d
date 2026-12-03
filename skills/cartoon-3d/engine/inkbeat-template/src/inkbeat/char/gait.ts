@@ -139,6 +139,8 @@ export type GaitSolve = {
   legs: { L: LegSolve; R: LegSolve };
   /** pelvis drop (≤ 0) applied to the whole upper body, in fractions of height */
   pelvisY: number;
+  /** pelvis shift along z (sitting moves the hips back over the seat), fractions of height */
+  pelvisZ?: number;
   /** pelvis yaw (radians); the chest turns back by chestYaw */
   pelvisYaw: number;
   chestYaw: number;
@@ -233,5 +235,35 @@ export const solveGait = (l: Layout, phase: number, kind?: GaitKind | Partial<Ga
     pelvisRoll: g.twist * 0.25 * D2R * Math.sin(phase * 2) * 0,
     lean: g.lean,
     arms: { L: { swing: armL, elbow: elbowOf(armL) }, R: { swing: armR, elbow: elbowOf(armR) } },
+  };
+};
+
+/**
+ * SIT on a seat `seat` (seat height / character height, e.g. a 0.47 m seat for a 1.74 m adult = 0.27). The feet stay
+ * at the character's position, the hips sit `thigh` behind them at seat height, knees bend ~90° (IK), the chest leans
+ * a touch forward. Place the character with sitOn() (sets/layout.ts) so the hips land on the cushion.
+ */
+export const solveSit = (l: Layout, seat: number, lean = 6): GaitSolve => {
+  const bones = legBones(l);
+  const legs = {} as GaitSolve["legs"];
+  const hipZ = -bones.thigh * 0.96;
+  for (const k of ["L", "R"] as const) {
+    const side = k === "L" ? -1 : 1;
+    const hx = side * TORSO_R * l.b.torsoWidth * HIP_X;
+    const fx = side * TORSO_R * l.b.torsoWidth * (FOOT_X + 0.12);
+    const hip = new THREE.Vector3(hx, seat, hipZ);
+    const ankle = new THREE.Vector3(fx, ANKLE_Y, 0.03);
+    const kk = twoBone(hip, ankle, bones.thigh, bones.shin, new THREE.Vector3(side * 0.08, 1, 0.6));
+    legs[k] = { hip, knee: kk.joint, ankle: kk.end, pitch: 0, contact: true };
+  }
+  return {
+    legs,
+    pelvisY: seat - l.hipY,
+    pelvisZ: hipZ,
+    pelvisYaw: 0,
+    chestYaw: 0,
+    pelvisRoll: 0,
+    lean,
+    arms: { L: { swing: 4, elbow: 30 }, R: { swing: 4, elbow: 30 } },
   };
 };

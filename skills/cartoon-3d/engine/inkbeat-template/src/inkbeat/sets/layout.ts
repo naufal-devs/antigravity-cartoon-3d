@@ -130,3 +130,20 @@ export const checkLayout = (items: Placed[], o: { room?: RoomSpec; paths?: { id:
   }
   return issues;
 };
+
+/** where to put a character so it SITS on a seat: the knees end just past the seat's front edge, the hips on the
+ *  cushion (a short cartoon thigh never reaches the back of a deep sofa, so it sits forward, like a kid on a couch).
+ *  Returns position + yaw for <Character3D> and the seat height (metres) to pass as pose.sit. */
+export const sitOn = (seat: Placed, height: number, o: { offset?: number; seatH?: number } = {}) => {
+  const thigh = 0.2 * height * 1.02 * 0.96;
+  const seatH = o.seatH ?? (seat.kind === "sofa" || seat.kind === "armchair" ? 0.5 : seat.kind === "bench" ? 0.47 : 0.5);
+  const f = [Math.sin(seat.yaw), Math.cos(seat.yaw)];
+  const r = [Math.cos(seat.yaw), -Math.sin(seat.yaw)];
+  const along = o.offset ?? 0;
+  const knee = seat.d / 2 + 0.04; // knee just past the front edge
+  const kneePt = [seat.p[0] + r[0] * along + f[0] * knee, seat.p[2] + r[1] * along + f[1] * knee];
+  // the feet stand below the knees (the character's position), the hips sit a thigh behind
+  const position: V3 = [kneePt[0] + f[0] * 0.03 * height, 0, kneePt[1] + f[1] * 0.03 * height];
+  void thigh;
+  return { position, yaw: seat.yaw, sit: seatH };
+};
