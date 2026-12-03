@@ -23,11 +23,9 @@ A studio-grade **5-stage Google Antigravity skill** for producing **9:16 vertica
 
 ## 🦵 Real Walk Rig & Layout Kit
 
-**Before → after** (one stride as six poses, side view):
+One stride as six poses (side view): knee IK, heel-toe roll, planted feet, arm swing with hinge elbows.
 
-| Before (stiff legs, flat feet, no arm swing) | After (knee IK, heel-toe roll, planted feet, arm swing) |
-|---|---|
-| ![before](assets/preview/walk_before.jpg) | ![after](assets/preview/walk_after.jpg) |
+![walk cycle](assets/preview/walk_after.jpg)
 
 ![walking along a path with a turn](assets/preview/walk_frames.jpg)
 
@@ -43,11 +41,9 @@ A studio-grade **5-stage Google Antigravity skill** for producing **9:16 vertica
   storyboard still.
 
 **Anatomical arms (cartoon proportions):** shoulders at the side of the torso under a rounded deltoid, two straight
-bones per limb with hinge elbows and knees (no more bent "noodle" arms):
+bones per limb with hinge elbows and knees:
 
-| Before | After |
-|---|---|
-| ![arms before](assets/preview/arms_before.jpg) | ![arms after](assets/preview/arms_after.jpg) |
+![anatomical arms, front and side](assets/preview/arms_after.jpg)
 
 - **Sitting:** `sitOn()` + `pose.sit` (hips on the cushion, knees at the front edge, feet on the floor).
 - **Smooth camera, measured:** `cameraReport()` flags snaps, whip-speed drifts and zoom pumping per shot;
