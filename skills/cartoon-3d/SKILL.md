@@ -47,6 +47,22 @@ Spin up a new **InkBeat 3D project** cleanly (reuses shared pre-installed Remoti
 
 ---
 
+## Several Videos, Long Sessions & Resuming (read when asked for more than one video)
+Agent sessions break when one turn or one conversation carries too much (seen as `NOT_FOUND (code 404)`, stream
+timeouts, or `model not found` in the middle of a batch). The skill's code is not the cause; keep the work small:
+- **One video at a time, all the way to its final MP4** (Stages 2–5), then start the next. Never run TTS / mix /
+  sets for all videos first and render later.
+- **Small turns:** at most 2–3 files written per turn and ≤ ~250 lines per new file (split sets, cast and shots into
+  separate files: `src/<Set>.tsx`, `src/<Shots>.tsx`, `src/<Props>.tsx`). Never paste whole files or long logs into
+  the chat; summarize in 3–5 lines.
+- **Keep `plan/STATUS.md` up to date in every project** (one line per stage: done / next step / files touched /
+  open issues). Update it after every step that changes files.
+- **Resume:** when the user says "lanjutkan" / "continue" (or names a slug), read `plan/STATUS.md` of that project
+  first and continue from its "Next" line; do not redo finished stages (keep `audio/vo.wav`, `audio/mix.wav`,
+  `timeline.json`).
+- If the platform errors repeat, tell the user to open a **new conversation**, pick an available model, and type
+  `/cartoon-3d lanjutkan <slug>`.
+
 ## Stage 1: Concept & Scope (Concise)
 If the user has not provided basic details, ask at most 4 short questions:
 1. **Topic & core story** (history, surprising fact, "how X works", funny or educational scenario)
