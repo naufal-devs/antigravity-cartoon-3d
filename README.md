@@ -50,6 +50,9 @@ bones per limb with hinge elbows and knees:
   `smoothed()` turns any follow camera into a soft, deterministic one.
 - **House rules:** [`references/rules-do-and-dont.md`](skills/cartoon-3d/references/rules-do-and-dont.md), the DO / DON'T standard for
   characters, layout, camera angles, smooth moves and transitions, anti AI-slop, and a checklist before every approval.
+- **No clipping, clean spins:** `row()` / `stack()` place objects from their real sizes, `<Spin>` turns an object
+  about its own centre on one axis (no wobble), `checkScene()` finds anything passing through anything over the whole
+  shot, and `frameCheck()` finds objects cut by the frame edge or banners sitting on the captions.
 - **Variety gate:** `tools/variety.py` keeps a fingerprint of every video and refuses a new one that looks too much
   like the last five (same place, layout, mood, opening shot...).
 

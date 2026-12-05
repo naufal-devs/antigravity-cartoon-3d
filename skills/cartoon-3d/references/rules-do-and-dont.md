@@ -59,6 +59,37 @@ short limbs, chunky hands). Details: [rig-and-locomotion.md](./rig-and-locomotio
 - Don't reuse the previous video's room arrangement (section 7).
 - No real brands or logos, no readable gibberish text; signs only on the key object.
 
+## 2b. Objects, diagrams and anything that moves (no clipping, symmetric motion)
+Layout checks cover the floor plan; **everything else** (diagram objects, floating props, spinning or moving
+objects, characters crossing them) is checked in 3D over the whole shot. The usual failure: positions typed by eye
+("x = -0.36, x = 0.58") without the sizes, so a 0.65 m tire and a 0.34 m tire overlap by 4.5 cm.
+
+**DO**
+- **Place by size, never by guess:** put objects side by side with `row(items, gap)` and on top of each other with
+  `stack(items, gap)` (core/motion.tsx), from their real widths / heights (a tire's width = 2 × its outer radius;
+  a spinning box's width = the diagonal `hypot(w, d)`). Gap ≥ 0.1 m between neighbours.
+- **Describe every object of the shot as a body** (`sphereB`, `boxB`, `charB`) as a function of t and run
+  `checkScene(bodiesAt, shot.start, shot.end)` (core/scenecheck.ts): it reports what passes through what, and when.
+  Use `allow` only for real contact (a cup in a hand, a box on a table).
+- **Run `frameCheck(cam, items)` for every shot:** nothing important cut by the frame edge or behind the lens; no
+  in-scene text banner and no face inside the caption band (62–80% of the height). Banners go to the top 10–35%.
+- **Spin with `<Spin>`:** ONE axis, about the object's own centre (`pivot`), tilt passed as `tilt` (applied outside
+  the spin, so the axis never wobbles), constant speed with eased start/stop (`rpm`, `start`, `stop`, `ease`).
+  Build the spinning object centred on its pivot.
+- **Round things turn, other things swing:** wheels, tires, coins, globes, fans may spin 360°; boxes, phones,
+  characters, labels **swing** (`<Spin swing={30} hz={0.4}>`) or turn once and stop, so a text face is never seen
+  backwards or edge-on for long.
+- Turn characters and objects the short way: `lerpAngle(from, to, k)` / `angleDelta()`.
+- Show the problems of `checkLayout`, `checkScene` and `frameCheck` in a red box on the storyboard stills (see
+  `demo/DemoSpin.tsx`, `demo/DemoRoom.tsx`) and fix every one before approval.
+
+**DON'T**
+- Don't animate rotation by mixing Euler angles (`rotation={[0.16, t * 0.65, 0.1 * t]}`): it wobbles and turns
+  unevenly. Don't spin a group whose children are offset from its origin (the object orbits instead of turning).
+- Don't spin text, faces or non-round objects continuously; don't spin faster than ~40 rpm (it strobes at 30 fps).
+- Don't let two diagram objects, an object and a character, or a hand-held prop and the body overlap.
+- Don't put large objects so close to the lens that they fill or leave the 9:16 frame unless it is a planned wipe.
+
 ## 3. Camera angles (where the lens stands)
 **DO**
 - Choose every angle for a reason: **wide/establishing** to show where we are (first shot of each new place),
@@ -148,8 +179,9 @@ palette, a different first shot and camera height, a different hero prop. Same q
 
 ## 8. Checklist before asking for approval
 Storyboard (Stage 4) and final (Stage 5):
-- [ ] `tsc` clean, `npm run test:rig` → ALL RIG CHECKS PASSED + ALL CAMERA CHECKS PASSED
-- [ ] `checkLayout` → no issues in every set; no red LAYOUT box in any still
+- [ ] `tsc` clean, `npm run test:rig` → ALL RIG / CAMERA / SCENE CHECKS PASSED
+- [ ] `checkLayout`, `checkScene` and `frameCheck` → no issues in every shot; no red box in any still
+- [ ] every spin made with `<Spin>` (one axis, own centre, eased); non-round objects swing instead of spinning
 - [ ] `variety.py` → OK
 - [ ] every limb two straight bones; no hand/arm/body through anything; feet on the floor
 - [ ] ≥ 12 props per framing, a foreground element in about half the shots, one story prop per line

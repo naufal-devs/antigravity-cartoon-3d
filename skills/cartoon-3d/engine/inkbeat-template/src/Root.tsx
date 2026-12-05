@@ -6,6 +6,7 @@ import { DemoMove, MOVE_FRAMES } from "./demo/DemoMove";
 import { DemoWalkSheet } from "./demo/DemoWalkSheet";
 import { DemoWalk, WALK_FRAMES } from "./demo/DemoWalk";
 import { DemoRoom, ROOM_FRAMES } from "./demo/DemoRoom";
+import { DemoSpin, SPIN_FRAMES } from "./demo/DemoSpin";
 import { SUB } from "./inkbeat/core/frame";
 
 // DemoHero: a low hero framing with foreground props. Demo: one still. Demo-<mood>: the same frame in each act light. DemoWide: the whole set.
@@ -27,6 +28,7 @@ export const Root: React.FC = () => (
     <Composition id="DemoRoom" component={DemoRoom} durationInFrames={ROOM_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoArmFront" component={DemoWalkSheet} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 3, yawDeg: 0, zoom: 2.4 }} />
     <Composition id="DemoArmSide" component={DemoWalkSheet} durationInFrames={1} fps={30} width={1920} height={1080} defaultProps={{ n: 3, yawDeg: 90, zoom: 2.4 }} />
+    <Composition id="DemoSpin" component={DemoSpin} durationInFrames={SPIN_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DemoMoveSub" component={DemoMove} durationInFrames={MOVE_FRAMES * SUB} fps={30 * SUB} width={1080} height={1920} defaultProps={{ sub: true }} />
   </>
 );
